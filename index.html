@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Kalıp">
+<meta name="theme-color" content="#ffffff">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<title>Kalıp</title>
+<meta name="claude:search" content="Türkçe konuşanlar için İngilizce kalıp öğrenme uygulaması. Konulu setlerde her kalıbın anlamını ve örnek cümlelerini görür, sesli dinler, kelimeleri dizerek ve yazarak cümle kurarsın. Yanlışlar aralıklı tekrarla geri gelir; seri sayacı ve dört renk teması var. Duolingo tarzı sade, pembe vurgulu mobil arayüz.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#1a1a1a;--mut:#6b6b6b;--ok:#18995a;--okbg:#e2f7ea;--no:#d11a2a;--nobg:#ffe4e4;--line:#3a2530;--soft:#fbe0ec;--softink:#5c0f33;--acc:#d6156c;--tile:#fff}
+:root[data-skin=blue]{--line:#23384d;--soft:#dceefa;--softink:#0b3556;--acc:#1d8ad3}
+:root[data-skin=yellow]{--line:#222;--soft:#fff1ad;--softink:#4a3300;--acc:#e5501a}
+:root[data-skin=lilac]{--line:#111;--soft:#e3d9f6;--softink:#2a1d5e;--acc:#3a2aa0}
+*{box-sizing:border-box;min-width:0}
+html,body{overscroll-behavior:none;touch-action:manipulation}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.ar{font-family:Archivo,Inter,sans-serif;font-stretch:112%}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ana ekran */
+#home{max-width:560px;margin:0 auto;padding:14px 16px 40px}
+.top{display:flex;align-items:center;gap:8px}
+.top h1{font:850 30px/1 Archivo,Inter,sans-serif;font-stretch:118%;margin:0;flex:1;letter-spacing:-.01em}
+.top h1 i{font-style:normal;color:var(--acc)}
+.chip{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:5px 11px;font-weight:700;font-size:15px;line-height:1.2;border:0}
+.stk{background:#FAEEDA;color:#633806}
+.rvb{background:var(--acc);color:#fff;min-height:36px}
+.rvb svg{display:block}
+.skinb{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);padding:0;flex:none;background:conic-gradient(#d6156c 0 25%,#1d8ad3 0 50%,#e5501a 0 75%,#3a2aa0 0);box-shadow:inset 0 0 0 3px var(--bg)}
+.sum{display:flex;gap:10px;margin:16px 0 18px}
+.sum div{flex:1;background:var(--soft);color:var(--softink);border-radius:14px;padding:10px 12px}
+.sum b{display:block;font:850 26px/1.05 Archivo,Inter,sans-serif;font-stretch:112%}
+.sum small{font-size:13px;opacity:.85}
+.sets{display:grid;gap:10px}
+.set{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:2px solid var(--line);border-radius:16px;background:var(--bg);padding:12px 14px}
+.set .em{font-size:30px;line-height:1;width:40px;text-align:center;flex:none}
+.set .tx{flex:1}
+.set b{display:block;font:800 18px/1.2 Archivo,Inter,sans-serif;font-stretch:108%}
+.set small{color:var(--mut);font-size:13px}
+.dots{display:flex;gap:3px;margin-top:6px}
+.dots i{width:9px;height:9px;border-radius:50%;background:#e8e3e6}
+.dots i.on{background:var(--ok)}
+.set .lv{font:700 12px/1 Inter;color:var(--softink);background:var(--soft);border-radius:6px;padding:4px 6px;flex:none}
+.set.dn{border-color:var(--ok)}
+.set.dn .lv{background:var(--ok);color:#fff}
+
+/* ders ekranı */
+#les{position:fixed;inset:0;z-index:10;background:var(--bg);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 8px) 0 0}
+.lh{max-width:560px;width:100%;margin:0 auto;display:flex;align-items:center;gap:10px;padding:0 16px}
+.lh button{width:40px;height:40px;border-radius:50%;border:0;background:none;font-size:26px;line-height:1;color:var(--mut);flex:none}
+.pb{flex:1;height:12px;border-radius:6px;background:#eee;overflow:hidden}
+.pb i{display:block;height:100%;width:0;background:var(--ok);border-radius:6px;transition:width .35s}
+#snd{font-size:20px}
+.lb{flex:1;overflow:auto;max-width:560px;width:100%;margin:0 auto;padding:16px 16px 20px;display:flex;flex-direction:column}
+.kind{font-size:13px;font-weight:700;color:var(--acc);letter-spacing:.04em;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.kind .pat{background:var(--soft);color:var(--softink);border-radius:8px;padding:3px 9px;letter-spacing:0;font-weight:700;font-size:14px}
+
+/* kalıp kartı */
+.card{border:2.5px solid var(--line);border-radius:22px;padding:22px 20px 18px;background:var(--bg)}
+.card .lvl{display:inline-block;font:700 12px/1 Inter;background:var(--soft);color:var(--softink);border-radius:6px;padding:4px 7px}
+.card h2{font:850 clamp(34px,10vw,48px)/1.02 Archivo,Inter,sans-serif;font-stretch:112%;margin:10px 0 6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.card .mean{font-size:19px;color:var(--softink);font-weight:600;margin:0 0 16px}
+.ex{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;border:0;background:var(--soft);border-radius:14px;padding:11px 12px;margin-top:8px}
+.ex b{display:block;font-weight:600;font-size:17px;color:var(--ink)}
+.ex small{display:block;color:var(--mut);font-size:15px}
+.spk{width:34px;height:34px;flex:none;border-radius:50%;border:0;background:var(--acc);color:#fff;display:grid;place-items:center;padding:0}
+.spk svg{width:18px;height:18px}
+.ex .spk{width:30px;height:30px;margin-top:1px}
+
+/* soru */
+.qtr{font:700 clamp(22px,6.4vw,28px)/1.25 Inter,sans-serif;margin:4px 0 18px;display:flex;gap:10px;align-items:flex-start}
+.qtr span{flex:1}
+.ans{min-height:110px;border-bottom:2px solid #e6e6e6;display:flex;flex-wrap:wrap;align-content:flex-start;gap:8px;padding:6px 0 12px;background:repeating-linear-gradient(transparent 0 54px,#eee 54px 56px)}
+.bank{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:22px}
+.tl{border:2px solid #dcdcdc;border-bottom-width:4px;border-radius:12px;background:var(--tile);padding:7px 13px;font-size:18px;font-weight:500;min-height:46px;transition:transform .08s}
+.tl:active{transform:translateY(2px)}
+.tl.gh{visibility:hidden}
+.ans .tl{border-color:var(--line);border-bottom-width:2px}
+.ans.ok .tl{border-color:var(--ok);color:var(--ok);background:var(--okbg)}
+.ans.no .tl{border-color:var(--no);color:var(--no);background:var(--nobg)}
+#ti{width:100%;min-height:120px;resize:none;border:2px solid #dcdcdc;border-radius:16px;padding:14px;font:500 19px/1.4 Inter,sans-serif;color:var(--ink);background:#fafafa}
+#ti:focus{border-color:var(--line);background:#fff;outline:none}
+#ti.ok{border-color:var(--ok);background:var(--okbg)}#ti.no{border-color:var(--no);background:var(--nobg)}
+.hint{margin-top:10px;align-self:flex-start;border:0;background:none;color:var(--mut);font-weight:600;font-size:15px;padding:6px 2px;display:flex;align-items:center;gap:6px}
+.hint b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#eee;color:var(--ink);font-size:14px}
+
+/* alt çubuk */
+.ft{border-top:2px solid #eee;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--bg)}
+.ft>div{max-width:560px;margin:0 auto}
+.ft.ok{background:var(--okbg);border-color:transparent}
+.ft.no{background:var(--nobg);border-color:transparent}
+.fb{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px}
+.fb .ic{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:19px;flex:none}
+.ft.ok .ic{background:var(--ok)}.ft.no .ic{background:var(--no)}
+.fb .t{flex:1;font-size:17px;font-weight:600;line-height:1.3}
+.ft.ok .t{color:#0b6b3c}.ft.no .t{color:#9b0f1c}
+.fb .t small{display:block;font-weight:500;font-size:15px;opacity:.85;margin-top:2px}
+.go{width:100%;min-height:54px;border:0;border-radius:14px;background:var(--acc);color:#fff;font-weight:700;font-size:18px;border-bottom:4px solid rgba(0,0,0,.2)}
+.go:disabled{background:#e5e5e5;color:#aaa;border-bottom-color:#d0d0d0}
+.ft.ok .go{background:var(--ok)}.ft.no .go{background:var(--no)}
+
+/* bitiş */
+.end{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px}
+.end .big{font-size:64px;line-height:1}
+.end h2{font:850 30px/1.1 Archivo,Inter,sans-serif;font-stretch:112%;margin:8px 0 4px}
+.end .st{display:flex;gap:10px;margin:12px 0}
+.end .st div{background:var(--soft);color:var(--softink);border-radius:14px;padding:10px 16px;min-width:92px}
+.end .st b{display:block;font:850 26px/1.1 Archivo,Inter,sans-serif}
+.end .st small{font-size:13px}
+.end ul{list-style:none;padding:0;margin:8px 0 0;text-align:left;width:100%;max-width:400px}
+.end li{display:flex;justify-content:space-between;gap:10px;padding:7px 2px;border-bottom:1px solid #eee;font-size:15px}
+.end li span:last-child{color:var(--mut)}
+@keyframes pop{from{transform:scale(.9);opacity:0}}
+.pop{animation:pop .3s ease-out}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.shake{animation:shake .25s 2}
+</style>
+</head>
+<body>
+<main id="home">
+  <div class="top">
+    <h1>Kalıp<i>.</i></h1>
+    <span id="stk" class="chip stk" hidden></span>
+    <button id="rvb" class="chip rvb" hidden aria-label="Tekrar"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.05-4.95" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="rvn"></span></button>
+    <button class="skinb" id="skin" aria-label="Temayı değiştir"></button>
+  </div>
+  <div class="sum"><div><b id="nLearn">0</b><small>öğrenildi</small></div><div><b id="nAll">0</b><small>kalıp</small></div></div>
+  <div class="sets" id="sets"></div>
+</main>
+
+<section id="les" hidden>
+  <div class="lh"><button id="lx" aria-label="Kapat">×</button><div class="pb"><i id="pbar"></i></div><button id="snd" aria-label="Ses"></button></div>
+  <div class="lb" id="lb"></div>
+  <div class="ft" id="ft"><div><div class="fb" id="fb" hidden></div><button class="go" id="go">Devam</button></div></div>
+</section>
+
+<script>
+/* Kaynak: Oxford Phrase List (OUP, CEFR düzeyleri) + PHRASE List (Martinez & Schmitt 2012, BNC sıklığı).
+   Her kalıp: [id, düzey, İngilizce, Türkçe anlam, [[örnek EN, örnek TR], [örnek EN, örnek TR]]] */
+const SETS=[
+{id:"tepki",t:"Tepkiler",e:"😮",items:[
+["of course","A1","of course","tabii ki · elbette",[["Of course I remember you.","Tabii ki seni hatırlıyorum."],["Of course you can come with us.","Tabii ki bizimle gelebilirsin."]]],
+["no problem","A1","no problem","sorun değil",[["No problem, I can wait.","Sorun değil, bekleyebilirim."],["No problem, see you tomorrow.","Sorun değil, yarın görüşürüz."]]],
+["it depends","A2","it depends","duruma göre değişir · -e bağlı",[["I don't know, it depends.","Bilmiyorum, duruma göre değişir."],["It depends on the weather.","Havaya bağlı."]]],
+["no way","A2","no way","yok artık · olmaz · imkânı yok",[["No way! Is that true?","Yok artık! Bu doğru mu?"],["No way, I'm not doing that.","Olmaz, onu yapmıyorum."]]],
+["i think so","A2","I think so","sanırım öyle · bence de",[["I think so, but I'm not sure.","Sanırım öyle, ama emin değilim."],["Yes, I think so too.","Evet, ben de öyle düşünüyorum."]]],
+["i mean","A2","I mean","yani · demek istediğim",[["It's good. I mean, it's not bad.","İyi. Yani, fena değil."],["I mean, why not?","Yani, neden olmasın?"]]],
+["oh well","A2","oh well","neyse · olsun",[["Oh well, maybe next time.","Neyse, belki bir dahaki sefere."],["Oh well, it doesn't matter.","Olsun, önemli değil."]]],
+["come on","A2","come on!","hadi · haydi",[["Come on, we're late!","Hadi, geç kaldık!"],["Come on, you can do it!","Hadi, yapabilirsin!"]]]
+]},
+{id:"soru",t:"Soru kalıpları",e:"❓",items:[
+["how about","A1","how about…?","…e ne dersin?",[["How about pizza tonight?","Bu akşam pizzaya ne dersin?"],["How about a walk?","Bir yürüyüşe ne dersin?"]]],
+["what about","A1","what about…?","peki ya…?",[["What about you?","Peki ya sen?"],["What about your brother?","Peki ya erkek kardeşin?"]]],
+["how long","A1","how long…?","ne kadar (süre)?",[["How long does it take?","Ne kadar sürer?"],["How long have you lived here?","Ne zamandır burada yaşıyorsun?"]]],
+["how often","A1","how often…?","ne sıklıkla?",[["How often do you go to the gym?","Spor salonuna ne sıklıkla gidiyorsun?"],["How often do you see her?","Onu ne sıklıkla görüyorsun?"]]],
+["have you ever","A2","have you ever…?","hiç …dın mı?",[["Have you ever been to London?","Hiç Londra'ya gittin mi?"],["Have you ever seen snow?","Hiç kar gördün mü?"]]],
+["would you like","A1","would you like…?","ister misin?",[["Would you like some tea?","Biraz çay ister misin?"],["Would you like to come with us?","Bizimle gelmek ister misin?"]]],
+["why not","A2","why not…?","neden olmasın · neden …mıyoruz?",[["Sure, why not?","Tabii, neden olmasın?"],["Why not ask him?","Neden ona sormuyoruz?"]]],
+["guess what","A1","guess what","bil bakalım ne oldu",[["Guess what! I got the job.","Bil bakalım ne oldu! İşi aldım."],["Guess what I found.","Bil bakalım ne buldum."]]]
+]},
+{id:"gun",t:"Gün içinde",e:"☀️",items:[
+["wake up","A1","wake up","uyanmak",[["I wake up at seven.","Saat yedide uyanırım."],["Wake up, it's late!","Uyan, geç oldu!"]]],
+["get up","A1","get up","kalkmak (yataktan)",[["What time do you get up?","Kaçta kalkarsın?"],["I get up early on Mondays.","Pazartesileri erken kalkarım."]]],
+["get ready","A1","get ready","hazırlanmak",[["Get ready, we're leaving.","Hazırlan, çıkıyoruz."],["I need ten minutes to get ready.","Hazırlanmak için on dakikaya ihtiyacım var."]]],
+["on time","A2","on time","zamanında",[["The train was on time.","Tren zamanındaydı."],["Please be on time tomorrow.","Lütfen yarın zamanında ol."]]],
+["go out","A1","go out","dışarı çıkmak",[["Let's go out tonight.","Bu akşam dışarı çıkalım."],["I don't want to go out.","Dışarı çıkmak istemiyorum."]]],
+["get home","A1","get home","eve varmak",[["Text me when you get home.","Eve varınca bana mesaj at."],["I got home late last night.","Dün gece eve geç vardım."]]],
+["have fun","A1","have fun","eğlenmek · iyi eğlenceler",[["Have fun at the party!","Partide iyi eğlenceler!"],["We had fun yesterday.","Dün eğlendik."]]],
+["see you","A1","see you","görüşürüz",[["See you tomorrow!","Yarın görüşürüz!"],["See you later.","Sonra görüşürüz."]]]
+]},
+{id:"sohbet",t:"Sohbeti sürdür",e:"💬",items:[
+["i guess","A2","I guess","sanırım · herhalde",[["I guess you're right.","Sanırım haklısın."],["I guess so.","Herhalde öyle."]]],
+["i'm afraid","A2","I'm afraid…","maalesef · korkarım",[["I'm afraid I can't come.","Maalesef gelemiyorum."],["I'm afraid it's closed.","Maalesef kapalı."]]],
+["let me know","A2","let me know","haber ver",[["Let me know if you need help.","Yardıma ihtiyacın olursa haber ver."],["Let me know when you're ready.","Hazır olunca haber ver."]]],
+["make sure","A2","make sure","emin ol · -diğinden emin ol",[["Make sure the door is locked.","Kapının kilitli olduğundan emin ol."],["Make sure you eat something.","Bir şeyler yediğinden emin ol."]]],
+["at least","A2","at least","en azından · en az",[["At least it's not raining.","En azından yağmur yağmıyor."],["Call me at least once a week.","Beni haftada en az bir kez ara."]]],
+["in fact","A1","in fact","aslında · hatta",[["In fact, it was my idea.","Aslında, benim fikrimdi."],["I'm not tired. In fact, I feel great.","Yorgun değilim. Hatta harika hissediyorum."]]],
+["by the way","B1","by the way","bu arada",[["By the way, I saw your sister.","Bu arada, kız kardeşini gördüm."],["What's your name, by the way?","Bu arada, adın ne?"]]],
+["kind of","A2","kind of","biraz · bir nevi",[["I'm kind of tired.","Biraz yorgunum."],["It was kind of funny.","Biraz komikti."]]]
+]},
+{id:"his",t:"Duygular",e:"💛",items:[
+["feel like","A2","feel like","canı istemek",[["I feel like pizza tonight.","Bu akşam canım pizza istiyor."],["I don't feel like going out.","Canım dışarı çıkmak istemiyor."]]],
+["i don't care","A2","I don't care","umurumda değil",[["I don't care what they say.","Ne dedikleri umurumda değil."],["Honestly, I don't care.","Açıkçası umurumda değil."]]],
+["take care of","A2","take care of","bakmak · halletmek",[["Can you take care of my cat?","Kedime bakabilir misin?"],["Don't worry, I'll take care of it.","Merak etme, ben hallederim."]]],
+["fall in love","A2","fall in love","aşık olmak",[["They fell in love in Paris.","Paris'te aşık oldular."],["I fell in love with this city.","Bu şehre aşık oldum."]]],
+["worried about","A2","worried about","…için endişeli",[["I'm worried about the exam.","Sınav için endişeliyim."],["She's worried about her dad.","Babası için endişeli."]]],
+["good luck","A2","good luck","bol şans",[["Good luck with your exam!","Sınavında bol şans!"],["Good luck tomorrow!","Yarın için bol şans!"]]],
+["look forward to","B1","look forward to","dört gözle beklemek",[["I'm looking forward to the weekend.","Hafta sonunu dört gözle bekliyorum."],["I look forward to seeing you.","Seni görmeyi dört gözle bekliyorum."]]],
+["make sense","A2","make sense","mantıklı olmak",[["That makes sense.","Bu mantıklı."],["It doesn't make sense.","Mantıklı değil."]]]
+]}
+];
+const PROPER=new Set(["London","Paris","Mondays","I"]);
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const store={get(k){try{return JSON.parse(localStorage.getItem("kp:"+k))}catch(e){return null}},set(k,v){try{localStorage.setItem("kp:"+k,JSON.stringify(v))}catch(e){}}};
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const ld=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const dnum=s=>{const [a,b,c]=s.split("-").map(Number);return Math.round(Date.UTC(a,b-1,c)/864e5);};
+const tdn=()=>dnum(ld(new Date()));
+const ITEM={};SETS.forEach(s=>s.items.forEach(it=>{ITEM[it[0]]={id:it[0],lv:it[1],en:it[2],tr:it[3],ex:it[4],set:s.id};}));
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+
+/* --- ses --- */
+let voice=null;
+function pickVoice(){const vs=speechSynthesis.getVoices().filter(v=>/^en[-_]/i.test(v.lang));voice=vs.find(v=>/Samantha|Daniel|Karen|Google US English|Google UK English Female/i.test(v.name))||vs.find(v=>/en[-_]US/i.test(v.lang))||vs[0]||null;}
+if("speechSynthesis" in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice;}
+let sound=store.get("snd")!==false;
+function say(t,force){if(!("speechSynthesis" in window)||(!sound&&!force))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/…/g,"").replace(/!$/,""));u.lang=voice?voice.lang:"en-US";if(voice)u.voice=voice;u.rate=.92;speechSynthesis.speak(u);}catch(e){}}
+const SPK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+function drawSnd(){$("snd").textContent=sound?"🔊":"🔇";$("snd").setAttribute("aria-label",sound?"Sesi kapat":"Sesi aç");}
+
+/* --- cevap karşılaştırma --- */
+const CON={"i'm":"i am","you're":"you are","we're":"we are","they're":"they are","he's":"he is","she's":"she is","it's":"it is","that's":"that is","what's":"what is","there's":"there is","where's":"where is","don't":"do not","doesn't":"does not","didn't":"did not","can't":"cannot","won't":"will not","isn't":"is not","aren't":"are not","wasn't":"was not","weren't":"were not","haven't":"have not","hasn't":"has not","i'll":"i will","you'll":"you will","we'll":"we will","he'll":"he will","she'll":"she will","it'll":"it will","they'll":"they will","i've":"i have","you've":"you have","we've":"we have","i'd":"i would","you'd":"you would","let's":"let us","wouldn't":"would not","couldn't":"could not","shouldn't":"should not"};
+function norm(s){s=s.toLowerCase().replace(/[’‘`´]/g,"'").replace(/…/g," ").replace(/[.,!?;:"()]/g," ").replace(/\bcan not\b/g,"cannot").replace(/\bokay\b/g,"ok");return s.split(/\s+/).filter(Boolean).map(w=>CON[w]||w).join(" ").replace(/\s+/g," ").trim();}
+function same(a,b){return norm(a)===norm(b);}
+function tokens(s){const w=s.replace(/[.,!?]/g,"").split(/\s+/).filter(Boolean);if(w.length&&!PROPER.has(w[0])&&!/^I'/.test(w[0]))w[0]=w[0][0].toLowerCase()+w[0].slice(1);return w;}
+
+/* --- aralıklı tekrar --- */
+const RVI=[1,3,7,16,35];
+const rvGet=()=>store.get("rv")||{};
+function rvSet(id,ok){const rv=rvGet(),o=rv[id]||{s:-1};if(ok){o.s=Math.min(RVI.length,o.s+1);o.d=tdn()+(RVI[o.s]||60);}else{o.s=0;o.d=tdn()+1;}rv[id]=o;store.set("rv",rv);}
+const learned=()=>Object.keys(rvGet()).length;
+const dueList=()=>{const rv=rvGet(),t=tdn();return Object.keys(rv).filter(k=>ITEM[k]&&rv[k].d<=t).sort((a,b)=>rv[a].d-rv[b].d);};
+
+/* --- seri --- */
+function streakMiss(s){return s.last?tdn()-dnum(s.last)-1:99;}
+function streakNow(){const s=store.get("streak")||{};return streakMiss(s)<=0?(s.n||0):0;}
+function markPlay(){const s=store.get("streak")||{},t=ld(new Date());if(s.last===t)return;const n=streakMiss(s)<=0?(s.n||0)+1:1;store.set("streak",{last:t,n});}
+
+/* --- ana ekran --- */
+function drawHome(){
+  const rv=rvGet();let all=0;
+  $("sets").innerHTML=SETS.map((s,i)=>{const n=s.items.filter(it=>rv[it[0]]).length;all+=s.items.length;const lv=[...new Set(s.items.map(it=>it[1]))].sort();return `<button class="set${n===s.items.length?" dn":""}" data-s="${i}"><span class="em">${s.e}</span><span class="tx"><b>${esc(s.t)}</b><small>${s.items.slice(0,3).map(it=>esc(it[2])).join(" · ")}…</small><span class="dots">${s.items.map(it=>`<i class="${rv[it[0]]?"on":""}"></i>`).join("")}</span></span><span class="lv">${lv[0]===lv[lv.length-1]?lv[0]:lv[0]+"–"+lv[lv.length-1]}</span></button>`;}).join("");
+  $("nLearn").textContent=learned();$("nAll").textContent=all;
+  const st=streakNow();$("stk").hidden=!st;$("stk").textContent="🔥 "+st;
+  const d=dueList().length;$("rvb").hidden=!d;$("rvn").textContent=d>99?"99+":d;
+}
+
+/* --- ders --- */
+let Q=[],qi=0,cur=null,state="",stats=null,mode="",setRef=null;
+function startSet(si){
+  const s=SETS[si];setRef=s;mode="set";const its=s.items.map(it=>ITEM[it[0]]);
+  Q=[];its.forEach(it=>{Q.push({k:"card",it});Q.push({k:"diz",it,ex:0});});
+  shuffle(its.slice()).forEach(it=>Q.push({k:"yaz",it,ex:1}));
+  open();
+}
+function startReview(){
+  const ids=dueList().slice(0,20);if(!ids.length)return;mode="rv";setRef=null;
+  Q=shuffle(ids.map(id=>{const it=ITEM[id];return {k:Math.random()<.6?"yaz":"diz",it,ex:Math.floor(Math.random()*2),rv:1};}));
+  open();
+}
+function open(){qi=0;stats={first:0,total:0,wrong:{},seen:new Set()};try{history.pushState({les:1},"");}catch(e){}$("les").hidden=false;document.body.style.overflow="hidden";drawSnd();show();}
+function close(){$("les").hidden=true;document.body.style.overflow="";if("speechSynthesis" in window)speechSynthesis.cancel();drawHome();}
+function progress(){const tot=Q.length;$("pbar").style.width=(Math.min(qi,tot)/tot*100)+"%";}
+function foot(type,html,btn,dis){const f=$("ft");f.className="ft"+(type?" "+type:"");$("fb").hidden=!html;$("fb").innerHTML=html||"";$("go").textContent=btn;$("go").disabled=!!dis;}
+function show(){
+  progress();cur=Q[qi];const lb=$("lb");lb.scrollTop=0;
+  if(!cur)return finish();
+  state="ask";
+  if(cur.k==="card"){
+    const it=cur.it;
+    lb.innerHTML=`<div class="kind">YENİ KALIP</div><div class="card pop"><span class="lvl">${it.lv}</span><h2><span>${esc(it.en)}</span><button class="spk" data-say="${esc(it.en)}" aria-label="Dinle">${SPK}</button></h2><p class="mean">${esc(it.tr)}</p>${it.ex.map(e=>`<button class="ex" data-say="${esc(e[0])}"><span class="spk" aria-hidden="true">${SPK}</span><span><b>${esc(e[0])}</b><small>${esc(e[1])}</small></span></button>`).join("")}</div>`;
+    foot("","","Devam");state="card";setTimeout(()=>say(it.en),250);return;
+  }
+  const e=cur.it.ex[cur.ex];
+  if(cur.k==="diz"){
+    const tk=tokens(e[0]);cur.tk=tk;cur.pick=[];
+    const order=shuffle(tk.map((w,i)=>i));
+    lb.innerHTML=`<div class="kind">CÜMLEYİ DİZ <span class="pat">${esc(cur.it.en)}</span></div><div class="qtr"><span>${esc(e[1])}</span></div><div class="ans" id="ans"></div><div class="bank" id="bank">${order.map(i=>`<button class="tl" data-i="${i}">${esc(tk[i])}</button>`).join("")}</div>`;
+    foot("","","Kontrol",true);return;
+  }
+  if(cur.k==="yaz"){
+    lb.innerHTML=`<div class="kind">İNGİLİZCE YAZ <span class="pat">${esc(cur.it.en)}</span></div><div class="qtr"><span>${esc(e[1])}</span></div><textarea id="ti" autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="done" aria-label="Cevabın"></textarea><button class="hint" id="hint"><b>?</b><span>İpucu</span></button>`;
+    cur.hints=0;foot("","","Kontrol",true);const ti=$("ti");ti.addEventListener("input",()=>{$("go").disabled=!ti.value.trim();});
+    ti.addEventListener("keydown",ev=>{if(ev.key==="Enter"){ev.preventDefault();if(ti.value.trim())check();}});
+    setTimeout(()=>{try{ti.focus({preventScroll:true})}catch(_){}},80);
+  }
+}
+function drawDiz(){const a=$("ans");a.innerHTML=cur.pick.map((i,p)=>`<button class="tl" data-p="${p}">${esc(cur.tk[i])}</button>`).join("");for(const b of $("bank").children)b.classList.toggle("gh",cur.pick.includes(+b.dataset.i));$("go").disabled=cur.pick.length!==cur.tk.length;}
+function check(){
+  const e=cur.it.ex[cur.ex];let ok;
+  if(cur.k==="diz"){ok=same(cur.pick.map(i=>cur.tk[i]).join(" "),e[0]);$("ans").classList.add(ok?"ok":"no");for(const b of $("bank").children)b.disabled=true;}
+  else{const ti=$("ti");ok=same(ti.value,e[0]);ti.classList.add(ok?"ok":"no");ti.readOnly=true;$("hint").hidden=true;}
+  const key=cur.it.id+"|"+cur.k+cur.ex;const first=!stats.seen.has(key);stats.seen.add(key);
+  if(first){stats.total++;if(ok&&!cur.hints)stats.first++;}
+  if(!ok){stats.wrong[cur.it.id]=1;const again=Object.assign({},cur,{hints:0});Q.splice(Math.min(Q.length,qi+3),0,again);($("ans")||$("ti")).classList.add("shake");}
+  if(cur.rv&&first)rvSet(cur.it.id,ok&&!cur.hints);
+  state="fb";markPlay();
+  foot(ok?"ok":"no",`<span class="ic">${ok?"✓":"✕"}</span><span class="t">${ok?(cur.hints?"Doğru":["Harika!","Çok iyi!","Süper!","Doğru!"][Math.floor(Math.random()*4)]):"Doğrusu:"}<small>${esc(e[0])}</small></span><button class="spk" data-say="${esc(e[0])}" aria-label="Dinle">${SPK}</button>`,"Devam");
+  say(e[0]);
+}
+function next(){qi++;show();}
+function finish(){
+  state="end";$("pbar").style.width="100%";
+  if(mode==="set"){const rv=rvGet();for(const it of setRef.items){if(!rv[it[0]])rvSet(it[0],!stats.wrong[it[0]]);}}
+  const pct=stats.total?Math.round(stats.first/stats.total*100):100,wr=Object.keys(stats.wrong);
+  $("lb").innerHTML=`<div class="end pop"><div class="big">${pct>=90?"🎉":pct>=60?"👏":"💪"}</div><h2>${mode==="set"?esc(setRef.t):"Tekrar"} ✓</h2><div class="st"><div><b>${pct}%</b><small>ilk seferde</small></div><div><b>🔥 ${streakNow()}</b><small>gün</small></div></div>${wr.length?`<ul>${wr.map(id=>`<li><span>${esc(ITEM[id].en)}</span><span>${esc(ITEM[id].tr)}</span></li>`).join("")}</ul>`:""}</div>`;
+  foot("","","Bitti");
+}
+$("go").onclick=()=>{if(state==="card")next();else if(state==="ask")check();else if(state==="fb")next();else if(state==="end")closeL();};
+function closeL(){if(history.state&&history.state.les)history.back();else close();}
+$("lx").onclick=closeL;window.addEventListener("popstate",()=>{if(!$("les").hidden)close();});
+$("snd").onclick=()=>{sound=!sound;store.set("snd",sound);drawSnd();if(!sound&&"speechSynthesis" in window)speechSynthesis.cancel();};
+$("lb").addEventListener("click",ev=>{
+  const s=ev.target.closest("[data-say]");if(s){say(s.dataset.say,true);return;}
+  if(state!=="ask")return;
+  const t=ev.target.closest(".tl");
+  if(t&&cur.k==="diz"){if(t.dataset.i!=null){const i=+t.dataset.i;if(!cur.pick.includes(i))cur.pick.push(i);}else cur.pick.splice(+t.dataset.p,1);drawDiz();return;}
+  if(ev.target.closest("#hint")){const ti=$("ti"),want=cur.it.ex[cur.ex][0].replace(/[.!?]$/,"").split(" "),have=ti.value.trim().split(/\s+/).filter(Boolean);let n=0;while(n<have.length&&n<want.length&&norm(have[n])===norm(want[n]))n++;cur.hints++;ti.value=want.slice(0,n+1).join(" ")+(n+1<want.length?" ":"");$("go").disabled=false;try{ti.focus({preventScroll:true})}catch(_){}}
+});
+$("ft").addEventListener("click",ev=>{const s=ev.target.closest("[data-say]");if(s)say(s.dataset.say,true);});
+$("sets").addEventListener("click",ev=>{const b=ev.target.closest(".set");if(b)startSet(+b.dataset.s);});
+$("rvb").onclick=startReview;
+
+/* --- tema --- */
+{const SK=["pink","blue","yellow","lilac"];let s=store.get("skin");if(!SK.includes(s))s="pink";const ap=()=>{document.documentElement.dataset.skin=s;};ap();$("skin").onclick=()=>{s=SK[(SK.indexOf(s)+1)%SK.length];store.set("skin",s);ap();};}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&$("les").hidden)drawHome();});
+/* --- güncelleme --- */
+{const APPV="1";const chk=()=>{if(!/^https?:$/.test(location.protocol)||/claudeusercontent|claude\.ai/.test(location.host))return;fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=(v||"").trim();if(!/^[0-9]+$/.test(v)||v===APPV)return;let seen=null;try{seen=sessionStorage.getItem("kp:v")}catch(e){}if(seen===v)return;try{sessionStorage.setItem("kp:v",v)}catch(e){}location.replace(location.pathname+"?v="+v+"&t="+Date.now());}).catch(()=>{});};chk();document.addEventListener("visibilitychange",()=>{if(!document.hidden)chk();});}
+drawHome();
+}
+</script>
+</body>
+</html>
