@@ -12,13 +12,13 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
 <title>Kalıp</title>
-<meta name="claude:search" content="Türkçe konuşanlar için İngilizce kalıp öğrenme uygulaması. Konulu setlerde her kalıbın anlamını ve örnek cümlelerini görür, sesli dinler, kelimeleri dizerek ve yazarak cümle kurarsın. Yanlışlar aralıklı tekrarla geri gelir; seri sayacı ve dört renk teması var. Duolingo tarzı sade, pembe vurgulu mobil arayüz.">
+<meta name="claude:search" content="Türkçe konuşanlar için İngilizce kalıp öğrenme uygulaması. Konulu setlerde her kalıbın anlamını ve örnek cümlelerini görür, sesli dinler, kelimeleri dizerek ve yazarak cümle kurarsın. Yanlışlar aralıklı tekrarla geri gelir; seri sayacı ve dört renk teması var. Duolingo tarzı sade, mavi vurgulu mobil arayüz.">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--bg:#fff;--ink:#1a1a1a;--mut:#6b6b6b;--ok:#18995a;--okbg:#e2f7ea;--no:#d11a2a;--nobg:#ffe4e4;--line:#3a2530;--soft:#fbe0ec;--softink:#5c0f33;--acc:#d6156c;--tile:#fff}
-:root[data-skin=blue]{--line:#23384d;--soft:#dceefa;--softink:#0b3556;--acc:#1d8ad3}
+:root{color-scheme:light;--bg:#fff;--ink:#1a1a1a;--mut:#6b6b6b;--ok:#18995a;--okbg:#e2f7ea;--no:#d11a2a;--nobg:#ffe4e4;--line:#23384d;--soft:#dceefa;--softink:#0b3556;--acc:#1d8ad3;--tile:#fff}
+:root[data-skin=pink]{--line:#3a2530;--soft:#fbe0ec;--softink:#5c0f33;--acc:#d6156c}
 :root[data-skin=yellow]{--line:#222;--soft:#fff1ad;--softink:#4a3300;--acc:#e5501a}
 :root[data-skin=lilac]{--line:#111;--soft:#e3d9f6;--softink:#2a1d5e;--acc:#3a2aa0}
 *{box-sizing:border-box;min-width:0}
@@ -39,7 +39,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 .stk{background:#FAEEDA;color:#633806}
 .rvb{background:var(--acc);color:#fff;min-height:36px}
 .rvb svg{display:block}
-.skinb{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);padding:0;flex:none;background:conic-gradient(#d6156c 0 25%,#1d8ad3 0 50%,#e5501a 0 75%,#3a2aa0 0);box-shadow:inset 0 0 0 3px var(--bg)}
+.skinb{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);padding:0;flex:none;background:conic-gradient(#1d8ad3 0 25%,#e5501a 0 50%,#3a2aa0 0 75%,#d6156c 0);box-shadow:inset 0 0 0 3px var(--bg)}
 .sum{display:flex;gap:10px;margin:16px 0 18px}
 .sum div{flex:1;background:var(--soft);color:var(--softink);border-radius:14px;padding:10px 12px}
 .sum b{display:block;font:850 26px/1.05 Archivo,Inter,sans-serif;font-stretch:112%}
@@ -328,10 +328,10 @@ $("sets").addEventListener("click",ev=>{const b=ev.target.closest(".set");if(b)s
 $("rvb").onclick=startReview;
 
 /* --- tema --- */
-{const SK=["pink","blue","yellow","lilac"];let s=store.get("skin");if(!SK.includes(s))s="pink";const ap=()=>{document.documentElement.dataset.skin=s;};ap();$("skin").onclick=()=>{s=SK[(SK.indexOf(s)+1)%SK.length];store.set("skin",s);ap();};}
+{const SK=["blue","yellow","lilac","pink"];let s=store.get("skin");if(!SK.includes(s))s="blue";const ap=()=>{document.documentElement.dataset.skin=s;};ap();$("skin").onclick=()=>{s=SK[(SK.indexOf(s)+1)%SK.length];store.set("skin",s);ap();};}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&$("les").hidden)drawHome();});
 /* --- güncelleme --- */
-{const APPV="1";const chk=()=>{if(!/^https?:$/.test(location.protocol)||/claudeusercontent|claude\.ai/.test(location.host))return;fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=(v||"").trim();if(!/^[0-9]+$/.test(v)||v===APPV)return;let seen=null;try{seen=sessionStorage.getItem("kp:v")}catch(e){}if(seen===v)return;try{sessionStorage.setItem("kp:v",v)}catch(e){}location.replace(location.pathname+"?v="+v+"&t="+Date.now());}).catch(()=>{});};chk();document.addEventListener("visibilitychange",()=>{if(!document.hidden)chk();});}
+{const APPV="2";const chk=()=>{if(!/^https?:$/.test(location.protocol)||/claudeusercontent|claude\.ai/.test(location.host))return;fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=(v||"").trim();if(!/^[0-9]+$/.test(v)||v===APPV)return;let seen=null;try{seen=sessionStorage.getItem("kp:v")}catch(e){}if(seen===v)return;try{sessionStorage.setItem("kp:v",v)}catch(e){}location.replace(location.pathname+"?v="+v+"&t="+Date.now());}).catch(()=>{});};chk();document.addEventListener("visibilitychange",()=>{if(!document.hidden)chk();});}
 drawHome();
 }
 </script>
