@@ -478,16 +478,21 @@ function qPick(x,rk,pool){const opts=new Set([x.tr]),c=x.c,cand=[];
 function qXf(x,from,rk){const s=enS(x.c,x.si,from,x.f);return {k:"yaz",p:s,src:x.tr,pen:1,ans:x.en,alts:altsOf(x),chip:"→ "+TCHIP(x.t),rk};}
 
 /* --- dersler --- */
-let Q=[],qi=0,cur=null,state="",stats=null,done=null,title="";
+let Q=[],qi=0,cur=null,state="",stats=null,done=null,title="",lkey="";
+const LS=k=>"ls:"+k;
+function ser(q){const o=Object.assign({},q);delete o.pick;if(o.it)o.it=o.it.id;if(o.k==="tcard")o.t=o.t.id;if(o.v)o.v=o.v.v1;return o;}
+function unser(o){if(o.k==="card")o.it=ITEM[o.it];if(o.k==="tcard")o.t=TID[o.t];if(o.v)o.v=VBY[o.v];return o;}
+function saveL(){if(!lkey||!stats)return;store.set(LS(lkey),{Q:Q.map(ser),qi,first:stats.first,total:stats.total,wrong:stats.wrong,seen:[...stats.seen]});}
+function progL(k){const s=store.get(LS(k));return s&&s.Q&&s.qi>0&&s.qi<s.Q.length?Math.round(s.qi/s.Q.length*100):null;}
 function startSet(si){
-  const s=SETS[si];title=s.t;const its=s.items.map(it=>ITEM[it[0]]);
+  const s=SETS[si];title=s.t;lkey="k"+si;const its=s.items.map(it=>ITEM[it[0]]);
   Q=[];its.forEach(it=>{Q.push({k:"card",it});Q.push({k:"diz",p:it.ex[0][1],ans:it.ex[0][0],chip:it.en,tk:tokens(it.ex[0][0]),n:tokens(it.ex[0][0]).length,rk:it.id});});
   shuffle(its.slice()).forEach(it=>Q.push({k:"yaz",p:it.ex[1][1],ans:it.ex[1][0],chip:it.en,rk:it.id,hint:1}));
   done=()=>{const rv=rvGet();for(const it of s.items)if(!rv[it[0]])rvSet(it[0],!stats.wrong[it[0]]);};
   open();
 }
 function startTense(ti){
-  const t=TENSES[ti],rk="t:"+t.id;title=t.en;
+  const t=TENSES[ti],rk="t:"+t.id;title=t.en;lkey="t"+ti;
   const prev=learnedT().filter(x=>x!==t.id),pool=[t.id].concat(prev);
   Q=[{k:"tcard",t}];
   const plan=["pick","diz","pick","diz","yaz","pick","diz","xf","yaz","pick","yaz","yaz"];
@@ -504,14 +509,14 @@ function vOpts(v){const reg=v.v1.replace(/e$/,"")+"ed",o=new Set([v.v2.split("/"
 function qVpick(v){const o=vOpts(v);return {k:"vpick",v,opts:o,ci:o.indexOf(v.v2.split("/")[0]),rk:"v:"+v.v1};}
 function qVyaz(v){return {k:"vyaz",v,rk:"v:"+v.v1};}
 function startVerbs(si){
-  const vs=VSETS[si];title="Fiiller "+(si+1);Q=[];
+  const vs=VSETS[si];title="Fiiller "+(si+1);lkey="v"+si;Q=[];
   vs.forEach(v=>{Q.push({k:"vcard",v});Q.push(qVpick(v));});
   shuffle(vs.slice()).forEach(v=>Q.push(qVyaz(v)));
   done=()=>{const rv=rvGet();for(const v of vs)if(!rv["v:"+v.v1])rvSet("v:"+v.v1,!stats.wrong["v:"+v.v1]);};
   open();
 }
 function startReview(){
-  const ids=dueList().slice(0,20);if(!ids.length)return;title="Tekrar";
+  lkey="rv";const sv=store.get(LS("rv"));const ids=dueList().slice(0,20);if(!ids.length&&!(sv&&sv.qi<sv.Q.length))return;title="Tekrar";
   Q=shuffle(ids.map(id=>{
     if(id.startsWith("t:")){const t=id.slice(2),x=sent(t,rnd([0,0,1,2]));return Object.assign(Math.random()<.5?qYaz(x,id):qDiz(x,id),{rv:1});}
     if(id.startsWith("v:"))return Object.assign(qVyaz(VBY[id.slice(2)]),{rv:1});
@@ -519,14 +524,14 @@ function startReview(){
   }));
   done=null;open();
 }
-function open(){qi=0;stats={first:0,total:0,wrong:{},seen:new Set()};try{history.pushState({les:1},"");}catch(e){}$("les").hidden=false;document.body.style.overflow="hidden";drawSnd();show();}
+function open(){const sv=store.get(LS(lkey));let ok=false;if(sv&&sv.Q&&sv.qi<sv.Q.length){try{Q=sv.Q.map(unser);qi=sv.qi;stats={first:sv.first||0,total:sv.total||0,wrong:sv.wrong||{},seen:new Set(sv.seen||[])};ok=Q.every(q=>(q.k!=="card"||q.it)&&(q.k!=="tcard"||q.t)&&(!("v" in q)||q.v));}catch(e){}}if(!ok){qi=0;stats={first:0,total:0,wrong:{},seen:new Set()};}try{history.pushState({les:1},"");}catch(e){}$("les").hidden=false;document.body.style.overflow="hidden";drawSnd();show();}
 function close(){$("les").hidden=true;document.body.style.overflow="";if("speechSynthesis" in window)speechSynthesis.cancel();drawHome();}
 function foot(type,html,btn,dis){const f=$("ft");f.className="ft"+(type?" "+type:"");$("fb").hidden=!html;$("fb").innerHTML=html||"";$("go").textContent=btn;$("go").disabled=!!dis;$("go").hidden=btn==null;}
 const kind=(k,chip)=>`<div class="kind">${k}${chip?` <span class="pat">${esc(chip)}</span>`:""}</div>`;
 function show(){
   $("pbar").style.width=(Math.min(qi,Q.length)/Q.length*100)+"%";cur=Q[qi];const lb=$("lb");lb.scrollTop=0;
   if(!cur)return finish();
-  state="ask";const q=cur;
+  saveL();state="ask";const q=cur;
   if(q.k==="card"){const it=q.it;
     lb.innerHTML=kind("YENİ KALIP")+`<div class="card pop"><span class="lvl">${it.lv}</span><h2><span>${esc(it.en)}</span>${spk(it.en)}</h2><p class="mean">${esc(it.tr)}</p>${it.ex.map(e=>`<button class="ex" data-say="${esc(e[0])}"><span class="spk" aria-hidden="true">${SPK}</span><span><b>${esc(e[0])}</b><small>${esc(e[1])}</small></span></button>`).join("")}</div>`;
     foot("","","Devam");state="card";setTimeout(()=>say(it.en),250);return;}
@@ -568,13 +573,13 @@ function check(sel){
   if(first){stats.total++;if(ok&&!q.hints)stats.first++;}
   if(!ok){stats.wrong[q.rk]=1;Q.splice(Math.min(Q.length,qi+3),0,Object.assign({},q,{hints:0,pick:[]}));const el=$("ans")||$("ti")||$("lb").querySelector(".opts");if(el)el.classList.add("shake");}
   if(q.rv&&first)rvSet(q.rk,ok&&!q.hints);
-  state="fb";markPlay();
+  state="fb";markPlay();saveL();
   const good=["Harika!","Çok iyi!","Süper!","Doğru!"];
   foot(ok?"ok":"no",`<span class="ic">${ok?"✓":"✕"}</span><span class="t">${ok?(q.hints?"Doğru":rnd(good)):"Doğrusu:"}<small>${esc(show)}</small></span>${spk(sayT)}`,"Devam");
   say(sayT);
 }
 function finish(){
-  state="end";$("pbar").style.width="100%";if(done)done();
+  state="end";$("pbar").style.width="100%";try{localStorage.removeItem("kp:"+LS(lkey))}catch(e){}if(done)done();
   const pct=stats.total?Math.round(stats.first/stats.total*100):100,wr=Object.keys(stats.wrong);
   const lab=k=>k.startsWith("t:")?[TID[k.slice(2)].en,TID[k.slice(2)].tr]:k.startsWith("v:")?[[VBY[k.slice(2)].v1,VBY[k.slice(2)].v2,VBY[k.slice(2)].v3].join(" · "),VBY[k.slice(2)].tr]:[ITEM[k].en,ITEM[k].tr];
   $("lb").innerHTML=`<div class="end pop"><div class="big">${pct>=90?"🎉":pct>=60?"👏":"💪"}</div><h2>${esc(title)} ✓</h2><div class="st"><div><b>${pct}%</b><small>ilk seferde</small></div><div><b>🔥 ${streakNow()}</b><small>gün</small></div></div>${wr.length?`<ul>${wr.map(k=>{const l=lab(k);return `<li><span>${esc(l[0])}</span><span>${esc(l[1])}</span></li>`;}).join("")}</ul>`:""}</div>`;
@@ -600,13 +605,13 @@ function drawHome(){
   const rv=rvGet();
   for(const b of $("tabs").children)b.setAttribute("aria-pressed",b.dataset.t===tab);
   let h="";
-  if(tab==="t")h=TENSES.map((t,i)=>{const on=!!rv["t:"+t.id],c=CH.find(x=>x.id===(t.id==="pp"?"have breakfast":"go to school"));return `<button class="set${on?" dn":""}" data-a="t${i}"><span class="em ar">${i+1}</span><span class="tx"><b>${esc(t.en)}</b><small>${esc(t.tr)} · ${esc(enS(c,0,t.id==="pp"?"pp":t.id,0).replace(/\.$/,""))}</small></span><span class="lv">${on?"✓":esc(t.end.split(" ")[0])}</span></button>`;}).join("");
-  else if(tab==="v")h=VSETS.map((vs,i)=>{const n=vs.filter(v=>rv["v:"+v.v1]).length;return `<button class="set${n===vs.length?" dn":""}" data-a="v${i}"><span class="em ar">${i+1}</span><span class="tx"><b>${vs.slice(0,4).map(v=>esc(v.v1)).join(" · ")}…</b><small>${vs.slice(0,2).map(v=>esc(v.v1+" "+v.v2+" "+v.v3)).join(" · ")}</small><span class="dots">${vs.map(v=>`<i class="${rv["v:"+v.v1]?"on":""}"></i>`).join("")}</span></span><span class="lv">${n}/${vs.length}</span></button>`;}).join("");
-  else h=SETS.map((s,i)=>{const n=s.items.filter(it=>rv[it[0]]).length;const lv=[...new Set(s.items.map(it=>it[1]))].sort();return `<button class="set${n===s.items.length?" dn":""}" data-a="k${i}"><span class="em">${s.e}</span><span class="tx"><b>${esc(s.t)}</b><small>${s.items.slice(0,3).map(it=>esc(it[2])).join(" · ")}…</small><span class="dots">${s.items.map(it=>`<i class="${rv[it[0]]?"on":""}"></i>`).join("")}</span></span><span class="lv">${lv[0]===lv[lv.length-1]?lv[0]:lv[0]+"–"+lv[lv.length-1]}</span></button>`;}).join("");
+  if(tab==="t")h=TENSES.map((t,i)=>{const on=!!rv["t:"+t.id],c=CH.find(x=>x.id===(t.id==="pp"?"have breakfast":"go to school"));return `<button class="set${on?" dn":""}" data-a="t${i}"><span class="em ar">${i+1}</span><span class="tx"><b>${esc(t.en)}</b><small>${esc(t.tr)} · ${esc(enS(c,0,t.id==="pp"?"pp":t.id,0).replace(/\.$/,""))}</small></span><span class="lv">${progL("t"+i)!=null?"▶ "+progL("t"+i)+"%":on?"✓":esc(t.end.split(" ")[0])}</span></button>`;}).join("");
+  else if(tab==="v")h=VSETS.map((vs,i)=>{const n=vs.filter(v=>rv["v:"+v.v1]).length;return `<button class="set${n===vs.length?" dn":""}" data-a="v${i}"><span class="em ar">${i+1}</span><span class="tx"><b>${vs.slice(0,4).map(v=>esc(v.v1)).join(" · ")}…</b><small>${vs.slice(0,2).map(v=>esc(v.v1+" "+v.v2+" "+v.v3)).join(" · ")}</small><span class="dots">${vs.map(v=>`<i class="${rv["v:"+v.v1]?"on":""}"></i>`).join("")}</span></span><span class="lv">${progL("v"+i)!=null?"▶ "+progL("v"+i)+"%":n+"/"+vs.length}</span></button>`;}).join("");
+  else h=SETS.map((s,i)=>{const n=s.items.filter(it=>rv[it[0]]).length;const lv=[...new Set(s.items.map(it=>it[1]))].sort();return `<button class="set${n===s.items.length?" dn":""}" data-a="k${i}"><span class="em">${s.e}</span><span class="tx"><b>${esc(s.t)}</b><small>${s.items.slice(0,3).map(it=>esc(it[2])).join(" · ")}…</small><span class="dots">${s.items.map(it=>`<i class="${rv[it[0]]?"on":""}"></i>`).join("")}</span></span><span class="lv">${progL("k"+i)!=null?"▶ "+progL("k"+i)+"%":lv[0]===lv[lv.length-1]?lv[0]:lv[0]+"–"+lv[lv.length-1]}</span></button>`;}).join("");
   $("sets").innerHTML=h;
   $("nLearn").textContent=Object.keys(rv).filter(valid).length;$("nAll").textContent=TENSES.length+VERBS.length+Object.keys(ITEM).length;
   const st=streakNow();$("stk").hidden=!st;$("stk").textContent="🔥 "+st;
-  const d=dueList().length;$("rvb").hidden=!d;$("rvn").textContent=d>99?"99+":d;
+  const d=dueList().length||(progL("rv")!=null?1:0);$("rvb").hidden=!d;$("rvn").textContent=d>99?"99+":d;
 }
 $("tabs").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;tab=b.dataset.t;store.set("tab",tab);drawHome();});
 $("sets").addEventListener("click",ev=>{const b=ev.target.closest(".set");if(!b)return;const a=b.dataset.a,i=+a.slice(1);a[0]==="t"?startTense(i):a[0]==="v"?startVerbs(i):startSet(i);});
@@ -616,7 +621,7 @@ $("rvb").onclick=startReview;
 {const SK=["blue","yellow","lilac","pink"];let s=store.get("skin");if(!SK.includes(s))s="blue";const ap=()=>{document.documentElement.dataset.skin=s;};ap();$("skin").onclick=()=>{s=SK[(SK.indexOf(s)+1)%SK.length];store.set("skin",s);ap();};}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&$("les").hidden)drawHome();});
 /* --- güncelleme --- */
-{const APPV="4";const chk=()=>{if(!/^https?:$/.test(location.protocol)||/claudeusercontent|claude\.ai/.test(location.host))return;fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=(v||"").trim();if(!/^[0-9]+$/.test(v)||v===APPV)return;let seen=null;try{seen=sessionStorage.getItem("kp:v")}catch(e){}if(seen===v)return;try{sessionStorage.setItem("kp:v",v)}catch(e){}location.replace(location.pathname+"?v="+v+"&t="+Date.now());}).catch(()=>{});};chk();document.addEventListener("visibilitychange",()=>{if(!document.hidden)chk();});}
+{const APPV="5";const chk=()=>{if(!/^https?:$/.test(location.protocol)||/claudeusercontent|claude\.ai/.test(location.host))return;fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=(v||"").trim();if(!/^[0-9]+$/.test(v)||v===APPV)return;let seen=null;try{seen=sessionStorage.getItem("kp:v")}catch(e){}if(seen===v)return;try{sessionStorage.setItem("kp:v",v)}catch(e){}location.replace(location.pathname+"?v="+v+"&t="+Date.now());}).catch(()=>{});};chk();document.addEventListener("visibilitychange",()=>{if(!document.hidden)chk();});}
 drawHome();
 }
 </script>
