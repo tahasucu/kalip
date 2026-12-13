@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Kalıp">
 <meta name="theme-color" content="#ffffff">
-<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="apple-touch-icon" href="icon-180.png?v=3">
 <link rel="manifest" href="manifest.json">
 <title>Kalıp</title>
 <meta name="claude:search" content="Türkçe konuşanlar için İngilizce kalıp öğrenme uygulaması. Konulu setlerde her kalıbın anlamını ve örnek cümlelerini görür, sesli dinler, kelimeleri dizerek ve yazarak cümle kurarsın. Yanlışlar aralıklı tekrarla geri gelir; seri sayacı ve dört renk teması var. Duolingo tarzı sade, mavi vurgulu mobil arayüz.">
@@ -331,7 +331,7 @@ $("rvb").onclick=startReview;
 {const SK=["blue","yellow","lilac","pink"];let s=store.get("skin");if(!SK.includes(s))s="blue";const ap=()=>{document.documentElement.dataset.skin=s;};ap();$("skin").onclick=()=>{s=SK[(SK.indexOf(s)+1)%SK.length];store.set("skin",s);ap();};}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&$("les").hidden)drawHome();});
 /* --- güncelleme --- */
-{const APPV="2";const chk=()=>{if(!/^https?:$/.test(location.protocol)||/claudeusercontent|claude\.ai/.test(location.host))return;fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=(v||"").trim();if(!/^[0-9]+$/.test(v)||v===APPV)return;let seen=null;try{seen=sessionStorage.getItem("kp:v")}catch(e){}if(seen===v)return;try{sessionStorage.setItem("kp:v",v)}catch(e){}location.replace(location.pathname+"?v="+v+"&t="+Date.now());}).catch(()=>{});};chk();document.addEventListener("visibilitychange",()=>{if(!document.hidden)chk();});}
+{const APPV="3";const chk=()=>{if(!/^https?:$/.test(location.protocol)||/claudeusercontent|claude\.ai/.test(location.host))return;fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=(v||"").trim();if(!/^[0-9]+$/.test(v)||v===APPV)return;let seen=null;try{seen=sessionStorage.getItem("kp:v")}catch(e){}if(seen===v)return;try{sessionStorage.setItem("kp:v",v)}catch(e){}location.replace(location.pathname+"?v="+v+"&t="+Date.now());}).catch(()=>{});};chk();document.addEventListener("visibilitychange",()=>{if(!document.hidden)chk();});}
 drawHome();
 }
 </script>
